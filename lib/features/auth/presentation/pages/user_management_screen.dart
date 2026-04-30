@@ -45,13 +45,101 @@ class UserManagementScreen extends ConsumerWidget {
         },
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          // TODO: Implement Add User
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Add User functionality coming soon')),
-          );
-        },
+        onPressed: () => _showAddUserDialog(context, ref),
         child: const Icon(Icons.person_add),
+      ),
+    );
+  }
+
+  void _showAddUserDialog(BuildContext context, WidgetRef ref) {
+    final nameController = TextEditingController();
+    final emailController = TextEditingController();
+    final passwordController = TextEditingController();
+    UserRole selectedRole = UserRole.sales;
+
+    showDialog(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setState) => AlertDialog(
+          title: const Text('Add New Staff'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: nameController,
+                  decoration: const InputDecoration(labelText: 'Full Name'),
+                ),
+                TextField(
+                  controller: emailController,
+                  decoration: const InputDecoration(labelText: 'Email'),
+                ),
+                TextField(
+                  controller: passwordController,
+                  decoration: const InputDecoration(labelText: 'Password'),
+                  obscureText: true,
+                ),
+                const SizedBox(height: 16),
+                const Text('Assign Role:', style: TextStyle(fontWeight: FontWeight.bold)),
+                ...UserRole.values.map((role) => RadioListTile<UserRole>(
+                      title: Text(role.name.toUpperCase()),
+                      value: role,
+                      groupValue: selectedRole,
+                      onChanged: (val) => setState(() => selectedRole = val!),
+                    )),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+            ElevatedButton(
+              onPressed: () async {
+                if (nameController.text.isEmpty || 
+                    emailController.text.isEmpty || 
+                    passwordController.text.isEmpty) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Please fill all fields')),
+                  );
+                  return;
+                }
+
+                try {
+                  // Show loading
+                  showDialog(
+                    context: context,
+                    barrierDismissible: false,
+                    builder: (context) => const Center(child: CircularProgressIndicator()),
+                  );
+
+                  final newUser = AppUser(
+                    id: '', // Will be set by Firebase Auth UID in the provider
+                    name: nameController.text,
+                    email: emailController.text,
+                    role: selectedRole,
+                  );
+
+                  await ref.read(usersProvider.notifier).addUser(newUser, passwordController.text);
+                  
+                  if (context.mounted) {
+                    Navigator.pop(context); // Remove loading
+                    Navigator.pop(context); // Close add dialog
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Staff member added successfully')),
+                    );
+                  }
+                } catch (e) {
+                  if (context.mounted) {
+                    Navigator.pop(context); // Remove loading
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('Error: ${e.toString()}')),
+                    );
+                  }
+                }
+              },
+              child: const Text('Save Staff'),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -9,7 +9,7 @@ import 'package:merchantapp/features/customers/presentation/providers/customer_p
 import 'package:merchantapp/features/customers/domain/models/customer.dart';
 import 'package:merchantapp/core/services/receipt_service.dart';
 import 'package:merchantapp/core/settings/presentation/providers/settings_provider.dart';
-import 'package:merchantapp/core/services/firebase_service.dart';
+// import 'package:merchantapp/core/services/firebase_service.dart'; // Disabled for now
 
 class CheckoutDialog extends ConsumerStatefulWidget {
   final double total;
@@ -161,10 +161,12 @@ class _CheckoutDialogState extends ConsumerState<CheckoutDialog> {
             );
             ref.read(salesProvider.notifier).addSale(sale);
             
-            // Sync to Firebase
+            // Sync to Firebase (Disabled for now - Only UI)
+            /*
             FirebaseService.uploadSale(sale).catchError((e) {
               debugPrint("Failed to sync sale to Firebase: $e");
             });
+            */
 
             for (final item in cartItems) {
               ref.read(productsProvider.notifier).reduceStock(item.product.id, item.quantity);
