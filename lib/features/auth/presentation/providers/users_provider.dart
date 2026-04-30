@@ -1,37 +1,32 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../domain/models/app_user.dart';
 
 class UsersNotifier extends StateNotifier<List<AppUser>> {
-  UsersNotifier() : super(_initialUsers);
+  final FirebaseFirestore _db = FirebaseFirestore.instance;
 
-  static final List<AppUser> _initialUsers = [
-    const AppUser(id: '1', name: 'Super Admin', email: 'admin@pos.com', role: UserRole.admin),
-    const AppUser(id: '2', name: 'Branch Manager', email: 'manager@pos.com', role: UserRole.manager, branchId: 'B1'),
-    const AppUser(id: '3', name: 'Cashier User', email: 'cashier@pos.com', role: UserRole.sales, branchId: 'B1'),
-  ];
-
-  void addUser(AppUser user) {
-    state = [...state, user];
+  UsersNotifier() : super([]) {
+    _fetchUsers();
   }
 
-  void updateUserRole(String userId, UserRole newRole) {
-    state = [
-      for (final user in state)
-        if (user.id == userId)
-          AppUser(
-            id: user.id,
-            name: user.name,
-            email: user.email,
-            role: newRole,
-            branchId: user.branchId,
-          )
-        else
-          user
-    ];
+  void _fetchUsers() {
+    _db.collection('users').snapshots().listen((snapshot) {
+      state = snapshot.docs.map((doc) => AppUser.fromJson(doc.data())).toList();
+    });
   }
 
-  void deleteUser(String userId) {
-    state = state.where((u) => u.id != userId).toList();
+  Future<void> addUser(AppUser user) async {
+    await _db.collection('users').doc(user.id).set(user.toJson());
+  }
+
+  Future<void> updateUserRole(String userId, UserRole newRole) async {
+    await _db.collection('users').doc(userId).update({
+      'role': newRole.name,
+    });
+  }
+
+  Future<void> deleteUser(String userId) async {
+    await _db.collection('users').doc(userId).delete();
   }
 }
 
