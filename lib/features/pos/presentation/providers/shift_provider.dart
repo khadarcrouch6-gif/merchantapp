@@ -1,0 +1,98 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../domain/models/shift.dart';
+
+class CurrentShiftNotifier extends StateNotifier<Shift?> {
+  CurrentShiftNotifier() : super(null);
+
+  void openShift(String userId, String userName, String? branchId, double startingCash) {
+    state = Shift(
+      id: DateTime.now().millisecondsSinceEpoch.toString(),
+      userId: userId,
+      userName: userName,
+      branchId: branchId,
+      startTime: DateTime.now(),
+      startingCash: startingCash,
+      status: ShiftStatus.open,
+    );
+  }
+
+  void recordSale(double amount, bool isCash) {
+    if (state == null) return;
+    if (isCash) {
+      state = state!.copyWith(totalSalesCash: state!.totalSalesCash + amount);
+    } else {
+      state = state!.copyWith(totalSalesMobile: state!.totalSalesMobile + amount);
+    }
+  }
+
+  void reset() {
+    state = null;
+  }
+}
+
+final shiftProvider = StateNotifierProvider<CurrentShiftNotifier, Shift?>((ref) {
+  return CurrentShiftNotifier();
+});
+
+class AllShiftsNotifier extends StateNotifier<List<Shift>> {
+  AllShiftsNotifier() : super(_initialShifts);
+
+  static final List<Shift> _initialShifts = [
+    Shift(
+      id: '1',
+      userId: 'u1',
+      userName: 'Ahmed Sales',
+      branchId: 'b1',
+      startTime: DateTime.now().subtract(const Duration(hours: 8)),
+      endTime: DateTime.now().subtract(const Duration(hours: 1)),
+      startingCash: 50.0,
+      totalSalesCash: 200.0,
+      totalSalesMobile: 150.0,
+      closingCash: 250.0,
+      status: ShiftStatus.approved,
+    ),
+  ];
+
+  void addShift(Shift shift) {
+    state = [shift, ...state];
+  }
+
+  void approveShift(String id, String managerName, String? notes) {
+    state = [
+      for (final s in state)
+        if (s.id == id)
+          s.copyWith(
+            status: ShiftStatus.approved,
+            approvedBy: managerName,
+            notes: notes,
+          )
+        else
+          s
+    ];
+  }
+
+  void rejectShift(String id, String managerName, String? notes) {
+    state = [
+      for (final s in state)
+        if (s.id == id)
+          s.copyWith(
+            status: ShiftStatus.rejected,
+            approvedBy: managerName,
+            notes: notes,
+          )
+        else
+          s
+    ];
+  }
+
+  List<Shift> getPendingShifts(String? branchId) {
+    return state.where((s) => 
+      s.status == ShiftStatus.closed && 
+      (branchId == null || s.branchId == branchId)
+    ).toList();
+  }
+}
+
+final allShiftsProvider = StateNotifierProvider<AllShiftsNotifier, List<Shift>>((ref) {
+  return AllShiftsNotifier();
+});
