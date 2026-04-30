@@ -1,19 +1,35 @@
+import 'package:hive/hive.dart';
 import 'product.dart';
 
+part 'sale.g.dart';
+
+@HiveType(typeId: 1)
 enum PaymentMethod {
+  @HiveField(0)
   cash,
+  @HiveField(1)
   evc,
+  @HiveField(2)
   sahal,
+  @HiveField(3)
   zaad,
+  @HiveField(4)
   bank,
+  @HiveField(5)
   debt
 }
 
+@HiveType(typeId: 2)
 class SaleItem {
+  @HiveField(0)
   final String productId;
+  @HiveField(1)
   final String productName;
+  @HiveField(2)
   final double price;
+  @HiveField(3)
   final double costPrice;
+  @HiveField(4)
   final int quantity;
 
   SaleItem({
@@ -45,15 +61,25 @@ class SaleItem {
   );
 }
 
+@HiveType(typeId: 3)
 class Sale {
+  @HiveField(0)
   final String id;
+  @HiveField(1)
   final List<SaleItem> items;
+  @HiveField(2)
   final double totalAmount;
+  @HiveField(3)
   final PaymentMethod paymentMethod;
+  @HiveField(4)
   final String? customerId;
+  @HiveField(5)
   final String? customerName;
+  @HiveField(6)
   final String sellerId;
+  @HiveField(7)
   final String? branchId;
+  @HiveField(8)
   final DateTime timestamp;
 
   Sale({

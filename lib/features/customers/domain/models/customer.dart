@@ -1,10 +1,22 @@
+import 'package:hive/hive.dart';
+
+part 'customer.g.dart';
+
+@HiveType(typeId: 4)
 class Customer {
+  @HiveField(0)
   final String id;
+  @HiveField(1)
   final String name;
+  @HiveField(2)
   final String phone;
+  @HiveField(3)
   final String? email;
+  @HiveField(4)
   final double loyaltyPoints;
+  @HiveField(5)
   final double debt;
+  @HiveField(6)
   final DateTime createdAt;
 
   const Customer({

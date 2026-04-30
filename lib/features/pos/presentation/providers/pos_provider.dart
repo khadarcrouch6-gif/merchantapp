@@ -1,8 +1,20 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hive/hive.dart';
 import '../../domain/models/product.dart';
 
 class ProductsNotifier extends StateNotifier<List<Product>> {
-  ProductsNotifier() : super(_initialProducts);
+  final Box<Product> _box;
+
+  ProductsNotifier(this._box) : super([]) {
+    _loadProducts();
+  }
+
+  void _loadProducts() {
+    if (_box.isEmpty) {
+      _box.addAll(_initialProducts);
+    }
+    state = _box.values.toList();
+  }
 
   static final List<Product> _initialProducts = [
     const Product(id: '1', name: 'Camel Milk 1L', category: 'Dairy', price: 1.5, costPrice: 1.1, stock: 50, barcode: '600123'),
@@ -14,30 +26,32 @@ class ProductsNotifier extends StateNotifier<List<Product>> {
   ];
 
   void addProduct(Product product) {
-    state = [...state, product];
+    _box.put(product.id, product);
+    state = _box.values.toList();
   }
 
   void updateProduct(Product product) {
-    state = [
-      for (final p in state)
-        if (p.id == product.id) product else p
-    ];
+    _box.put(product.id, product);
+    state = _box.values.toList();
   }
 
   void deleteProduct(String id) {
-    state = state.where((p) => p.id != id).toList();
+    _box.delete(id);
+    state = _box.values.toList();
   }
 
   void reduceStock(String productId, int quantity) {
-    state = [
-      for (final p in state)
-        if (p.id == productId) p.copyWith(stock: (p.stock - quantity).clamp(0, 9999)) else p
-    ];
+    final product = _box.get(productId);
+    if (product != null) {
+      final updated = product.copyWith(stock: (product.stock - quantity).clamp(0, 9999));
+      updateProduct(updated);
+    }
   }
 }
 
 final productsProvider = StateNotifierProvider<ProductsNotifier, List<Product>>((ref) {
-  return ProductsNotifier();
+  final box = Hive.box<Product>('products');
+  return ProductsNotifier(box);
 });
 
 class CartItem {

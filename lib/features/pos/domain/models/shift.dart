@@ -1,23 +1,46 @@
+import 'package:hive/hive.dart';
+
+part 'shift.g.dart';
+
+@HiveType(typeId: 5)
 enum ShiftStatus {
+  @HiveField(0)
   open,
+  @HiveField(1)
   closed,
+  @HiveField(2)
   approved,
+  @HiveField(3)
   rejected
 }
 
+@HiveType(typeId: 6)
 class Shift {
+  @HiveField(0)
   final String id;
+  @HiveField(1)
   final String userId;
+  @HiveField(2)
   final String userName; // To display who worked the shift
+  @HiveField(3)
   final String? branchId;
+  @HiveField(4)
   final DateTime startTime;
+  @HiveField(5)
   final DateTime? endTime;
+  @HiveField(6)
   final double startingCash;
+  @HiveField(7)
   final double? closingCash;
+  @HiveField(8)
   final double totalSalesCash;
+  @HiveField(9)
   final double totalSalesMobile;
+  @HiveField(10)
   final ShiftStatus status;
+  @HiveField(11)
   final String? approvedBy;
+  @HiveField(12)
   final String? notes;
 
   const Shift({

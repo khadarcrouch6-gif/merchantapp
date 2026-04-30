@@ -4,6 +4,8 @@ import '../../pos/presentation/providers/sales_provider.dart';
 import '../../pos/domain/models/sale.dart';
 import '../../auth/presentation/providers/auth_provider.dart';
 
+import 'package:go_router/go_router.dart';
+
 class ReportsScreen extends ConsumerWidget {
   const ReportsScreen({super.key});
 
@@ -18,6 +20,10 @@ class ReportsScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => context.go('/'),
+        ),
         title: Text(user?.isAdmin == true ? 'Global Business Reports' : 'Branch Reports (${user?.branchId})'),
       ),
       body: SingleChildScrollView(

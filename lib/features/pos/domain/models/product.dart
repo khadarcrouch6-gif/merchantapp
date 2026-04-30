@@ -1,12 +1,26 @@
+import 'package:hive/hive.dart';
+
+part 'product.g.dart';
+
+@HiveType(typeId: 0)
 class Product {
+  @HiveField(0)
   final String id;
+  @HiveField(1)
   final String name;
+  @HiveField(2)
   final String category;
+  @HiveField(3)
   final double price; // Selling Price
+  @HiveField(4)
   final double costPrice; // Qiimaha ay ku timid
+  @HiveField(5)
   final int stock;
+  @HiveField(6)
   final int minStockLevel; // Stock alert threshold
+  @HiveField(7)
   final String? barcode;
+  @HiveField(8)
   final String? imageUrl;
 
   const Product({

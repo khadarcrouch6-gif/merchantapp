@@ -6,21 +6,41 @@ import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 
 import 'package:hive_flutter/hive_flutter.dart';
+import 'features/pos/domain/models/product.dart';
+import 'features/pos/domain/models/sale.dart';
+import 'features/pos/domain/models/shift.dart';
+import 'features/customers/domain/models/customer.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   
-  // Initialize Firebase
+  // Initialize Hive for offline storage
+  await Hive.initFlutter();
+  
+  // Register Hive Adapters
+  Hive.registerAdapter(ProductAdapter());
+  Hive.registerAdapter(PaymentMethodAdapter());
+  Hive.registerAdapter(SaleItemAdapter());
+  Hive.registerAdapter(SaleAdapter());
+  Hive.registerAdapter(CustomerAdapter());
+  Hive.registerAdapter(ShiftStatusAdapter());
+  Hive.registerAdapter(ShiftAdapter());
+
+  // Open Hive Boxes
+  await Hive.openBox<Product>('products');
+  await Hive.openBox<Sale>('sales');
+  await Hive.openBox<Customer>('customers');
+  await Hive.openBox<Shift>('shifts');
+  await Hive.openBox('settings');
+  
+  // Initialize Firebase (Disabled for now - Only UI)
+  /*
   try {
     await Firebase.initializeApp();
   } catch (e) {
     debugPrint("Firebase initialization failed: $e. Using offline mode.");
   }
-  
-  // Initialize Hive for offline storage
-  await Hive.initFlutter();
-  await Hive.openBox('settings');
-  await Hive.openBox('offline_sales');
+  */
   
   runApp(
     const ProviderScope(

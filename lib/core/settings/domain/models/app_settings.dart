@@ -1,10 +1,22 @@
+import 'package:hive/hive.dart';
+
+part 'app_settings.g.dart';
+
+@HiveType(typeId: 7)
 class AppSettings {
+  @HiveField(0)
   final String shopName;
+  @HiveField(1)
   final String address;
+  @HiveField(2)
   final String phone;
+  @HiveField(3)
   final String? logoPath;
+  @HiveField(4)
   final String receiptHeader;
+  @HiveField(5)
   final String receiptFooter;
+  @HiveField(6)
   final bool showLogoOnReceipt;
 
   const AppSettings({

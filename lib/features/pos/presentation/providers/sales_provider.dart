@@ -1,10 +1,20 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hive/hive.dart';
 import '../../domain/models/sale.dart';
 
 class SalesNotifier extends StateNotifier<List<Sale>> {
-  SalesNotifier() : super([]);
+  final Box<Sale> _box;
+
+  SalesNotifier(this._box) : super([]) {
+    _loadSales();
+  }
+
+  void _loadSales() {
+    state = _box.values.toList().reversed.toList();
+  }
 
   void addSale(Sale sale) {
+    _box.put(sale.id, sale);
     state = [sale, ...state];
   }
 
@@ -36,5 +46,6 @@ class SalesNotifier extends StateNotifier<List<Sale>> {
 }
 
 final salesProvider = StateNotifierProvider<SalesNotifier, List<Sale>>((ref) {
-  return SalesNotifier();
+  final box = Hive.box<Sale>('sales');
+  return SalesNotifier(box);
 });

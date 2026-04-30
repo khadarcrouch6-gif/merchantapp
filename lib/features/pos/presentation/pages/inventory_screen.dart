@@ -8,6 +8,8 @@ import 'package:merchantapp/features/suppliers/domain/models/supplier.dart';
 import 'package:merchantapp/features/audit/presentation/providers/audit_provider.dart';
 import 'package:merchantapp/features/audit/domain/models/audit_log.dart';
 
+import 'package:go_router/go_router.dart';
+
 class InventoryScreen extends ConsumerWidget {
   const InventoryScreen({super.key});
 
@@ -19,6 +21,10 @@ class InventoryScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => context.go('/'),
+        ),
         title: const Text('Inventory Management'),
         actions: [
           if (canManage)

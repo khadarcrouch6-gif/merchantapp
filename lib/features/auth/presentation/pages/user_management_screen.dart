@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/users_provider.dart';
 import '../../domain/models/app_user.dart';
 
+import 'package:go_router/go_router.dart';
+
 class UserManagementScreen extends ConsumerWidget {
   const UserManagementScreen({super.key});
 
@@ -12,6 +14,10 @@ class UserManagementScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => context.go('/'),
+        ),
         title: const Text('Staff Management'),
       ),
       body: ListView.builder(
@@ -22,7 +28,7 @@ class UserManagementScreen extends ConsumerWidget {
           return Card(
             child: ListTile(
               leading: CircleAvatar(
-                child: Text(user.name[0].toUpperCase()),
+                child: Text(user.name.isNotEmpty ? user.name[0].toUpperCase() : '?'),
               ),
               title: Text(user.name),
               subtitle: Text('${user.email} - Role: ${user.role.name.toUpperCase()}'),
@@ -33,7 +39,7 @@ class UserManagementScreen extends ConsumerWidget {
                     icon: const Icon(Icons.edit_note, color: Colors.blue),
                     onPressed: () => _showEditRoleDialog(context, ref, user),
                   ),
-                  if (user.role != UserRole.admin) // Don't delete the last admin easily
+                  if (user.role != UserRole.admin) 
                     IconButton(
                       icon: const Icon(Icons.delete_outline, color: Colors.red),
                       onPressed: () => _showDeleteConfirm(context, ref, user),
@@ -93,48 +99,21 @@ class UserManagementScreen extends ConsumerWidget {
           actions: [
             TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
             ElevatedButton(
-              onPressed: () async {
-                if (nameController.text.isEmpty || 
-                    emailController.text.isEmpty || 
-                    passwordController.text.isEmpty) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Please fill all fields')),
-                  );
-                  return;
-                }
+              onPressed: () {
+                if (nameController.text.isEmpty || emailController.text.isEmpty) return;
 
-                try {
-                  // Show loading
-                  showDialog(
-                    context: context,
-                    barrierDismissible: false,
-                    builder: (context) => const Center(child: CircularProgressIndicator()),
-                  );
+                final newUser = AppUser(
+                  id: DateTime.now().millisecondsSinceEpoch.toString(),
+                  name: nameController.text,
+                  email: emailController.text,
+                  role: selectedRole,
+                );
 
-                  final newUser = AppUser(
-                    id: '', // Will be set by Firebase Auth UID in the provider
-                    name: nameController.text,
-                    email: emailController.text,
-                    role: selectedRole,
-                  );
-
-                  await ref.read(usersProvider.notifier).addUser(newUser, passwordController.text);
-                  
-                  if (context.mounted) {
-                    Navigator.pop(context); // Remove loading
-                    Navigator.pop(context); // Close add dialog
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Staff member added successfully')),
-                    );
-                  }
-                } catch (e) {
-                  if (context.mounted) {
-                    Navigator.pop(context); // Remove loading
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Error: ${e.toString()}')),
-                    );
-                  }
-                }
+                ref.read(usersProvider.notifier).addUser(newUser, passwordController.text);
+                Navigator.pop(context);
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Staff added (UI Mode)')),
+                );
               },
               child: const Text('Save Staff'),
             ),

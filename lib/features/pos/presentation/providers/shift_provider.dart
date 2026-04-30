@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hive/hive.dart';
 import '../../domain/models/shift.dart';
 
 class CurrentShiftNotifier extends StateNotifier<Shift?> {
@@ -35,7 +36,18 @@ final shiftProvider = StateNotifierProvider<CurrentShiftNotifier, Shift?>((ref) 
 });
 
 class AllShiftsNotifier extends StateNotifier<List<Shift>> {
-  AllShiftsNotifier() : super(_initialShifts);
+  final Box<Shift> _box;
+
+  AllShiftsNotifier(this._box) : super([]) {
+    _loadShifts();
+  }
+
+  void _loadShifts() {
+    if (_box.isEmpty) {
+      _box.addAll(_initialShifts);
+    }
+    state = _box.values.toList().reversed.toList();
+  }
 
   static final List<Shift> _initialShifts = [
     Shift(
@@ -54,35 +66,34 @@ class AllShiftsNotifier extends StateNotifier<List<Shift>> {
   ];
 
   void addShift(Shift shift) {
-    state = [shift, ...state];
+    _box.put(shift.id, shift);
+    state = _box.values.toList().reversed.toList();
   }
 
   void approveShift(String id, String managerName, String? notes) {
-    state = [
-      for (final s in state)
-        if (s.id == id)
-          s.copyWith(
-            status: ShiftStatus.approved,
-            approvedBy: managerName,
-            notes: notes,
-          )
-        else
-          s
-    ];
+    final shift = _box.get(id);
+    if (shift != null) {
+      final updated = shift.copyWith(
+        status: ShiftStatus.approved,
+        approvedBy: managerName,
+        notes: notes,
+      );
+      _box.put(id, updated);
+      state = _box.values.toList().reversed.toList();
+    }
   }
 
   void rejectShift(String id, String managerName, String? notes) {
-    state = [
-      for (final s in state)
-        if (s.id == id)
-          s.copyWith(
-            status: ShiftStatus.rejected,
-            approvedBy: managerName,
-            notes: notes,
-          )
-        else
-          s
-    ];
+    final shift = _box.get(id);
+    if (shift != null) {
+      final updated = shift.copyWith(
+        status: ShiftStatus.rejected,
+        approvedBy: managerName,
+        notes: notes,
+      );
+      _box.put(id, updated);
+      state = _box.values.toList().reversed.toList();
+    }
   }
 
   List<Shift> getPendingShifts(String? branchId) {
@@ -94,5 +105,6 @@ class AllShiftsNotifier extends StateNotifier<List<Shift>> {
 }
 
 final allShiftsProvider = StateNotifierProvider<AllShiftsNotifier, List<Shift>>((ref) {
-  return AllShiftsNotifier();
+  final box = Hive.box<Shift>('shifts');
+  return AllShiftsNotifier(box);
 });
